@@ -1,7 +1,7 @@
 name: post-reels
 on:
   schedule:
-    - cron: "*/15 * * * *"        # every 15 min; post_cloud.py decides whether a post is due
+    - cron: "7,22,37,52 * * * *"   # every 15 min at off-peak minutes (GitHub delays :00/:15); post_cloud.py decides whether a post is due
   workflow_dispatch:
     inputs:
       force:
