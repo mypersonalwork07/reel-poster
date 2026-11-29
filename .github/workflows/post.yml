@@ -1,0 +1,37 @@
+name: post-reels
+on:
+  schedule:
+    - cron: "*/15 * * * *"        # every 15 min; post_cloud.py decides whether a post is due
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Post the next reel now, ignoring the pace gate (test run)"
+        type: boolean
+        default: false
+concurrency:
+  group: post-reels
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Post next reel if due
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python post_cloud.py ${{ inputs.force && '--force' || '' }}
+      - name: Save queue state
+        if: always()
+        run: |
+          git config user.name "poster-bot"
+          git config user.email "poster-bot@users.noreply.github.com"
+          git add queue.csv
+          git diff --cached --quiet || (git commit -m "queue update" && git pull --rebase && git push)

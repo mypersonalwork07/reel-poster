@@ -1,0 +1,10 @@
+{
+  "ig_user_id": "17841470167097687",
+  "api_base": "https://graph.facebook.com/v21.0",
+  "supabase_url": "https://xkapmgzrtwitvtqqxmol.supabase.co",
+  "supabase_bucket": "reels-temp",
+  "posts_per_day": 24,
+  "window_start": 6,
+  "window_end": 24,
+  "post_story": true
+}

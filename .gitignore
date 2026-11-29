@@ -1,0 +1,4 @@
+config.json
+*.mp4
+__pycache__/
+_post_tmp.mp4
