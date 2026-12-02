@@ -1,0 +1,37 @@
+name: post-telegram
+on:
+  schedule:
+    - cron: "11,26,41,56 * * * *"   # every 15 min; posts only questions whose Instagram row is already posted
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Post the next question now, ignoring the Instagram gate (test run)"
+        type: boolean
+        default: false
+concurrency:
+  group: post-telegram
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Post due quiz polls
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: python telegram/post_telegram.py ${{ inputs.force && '--force' || '' }}
+      - name: Save Telegram state
+        if: always()
+        run: |
+          git config user.name "poster-bot"
+          git config user.email "poster-bot@users.noreply.github.com"
+          git add telegram/tg_state.json
+          git diff --cached --quiet || (git commit -m "telegram state" && git pull --rebase && git push)
