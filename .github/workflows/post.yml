@@ -28,10 +28,17 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: python post_cloud.py ${{ inputs.force && '--force' || '' }}
+      - name: Comment UPSC -> one DM with the Telegram link
+        if: always()
+        continue-on-error: true
+        env:
+          IG_DM_TOKEN: ${{ secrets.IG_DM_TOKEN }}
+        run: |
+          if [ -n "$IG_DM_TOKEN" ]; then python comment_dm.py --send; else echo "IG_DM_TOKEN secret not set, DM step skipped"; fi
       - name: Save queue state
         if: always()
         run: |
           git config user.name "poster-bot"
           git config user.email "poster-bot@users.noreply.github.com"
-          git add queue.csv
+          git add queue.csv dm_replied.json
           git diff --cached --quiet || (git commit -m "queue update" && git pull --rebase && git push)
