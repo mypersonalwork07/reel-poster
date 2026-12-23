@@ -53,7 +53,7 @@ print(f'{len(media)} posts in the last 7 days, {len(todo)} new "UPSC" comments t
 if 'NOT SET' in DM_TEXT and SEND:
     sys.exit('Refusing to send: dm_text is not set in ig_autopost/config.json')
 for m, cm in todo:
-    print(('SEND ' if SEND else 'WOULD SEND ') + f"to @{cm.get('username', '?')} (comment {cm['id']}) on {m['permalink']}")
+    print(('SEND ' if SEND else 'WOULD SEND ') + f"(comment {cm['id']}) on {m['permalink']}")
     if not SEND:
         continue
     r = requests.post(f'{B}/{UID}/messages', json={'recipient': {'comment_id': cm['id']}, 'message': {'text': DM_TEXT}},
