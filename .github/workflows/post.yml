@@ -23,6 +23,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
+      - name: Post a dated reel if due
+        if: always()
+        continue-on-error: true
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python post_dated.py
       - name: Post next reel if due
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
@@ -40,5 +47,5 @@ jobs:
         run: |
           git config user.name "poster-bot"
           git config user.email "poster-bot@users.noreply.github.com"
-          git add queue.csv dm_replied.json
+          git add queue.csv dm_replied.json dated.csv
           git diff --cached --quiet || (git commit -m "queue update" && git pull --rebase && git push)
